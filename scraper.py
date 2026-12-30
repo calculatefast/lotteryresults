@@ -1,5 +1,6 @@
 import json
 from datetime import datetime
+import requests
 from srilanka_lottery import scrape_nlb_latest_results, scrape_dlb_latest_results
 
 with open("results.json", "r", encoding="utf-8") as f:
@@ -7,6 +8,8 @@ with open("results.json", "r", encoding="utf-8") as f:
 
 existing_keys = {(r.get("lottery"), str(r.get("draw"))) for r in data.get("results", [])}
 new_results = []
+
+session = requests.Session()
 
 # --- DLB ලොතරැයි සියල්ල ---
 dlb_games = [
@@ -42,7 +45,8 @@ nlb_games = [
 ]
 for game in nlb_games:
     try:
-        nlb = scrape_nlb_latest_results(game, limit=10)
+        # මෙතන session එක පළමු argument එක විදියට දෙනවා
+        nlb = scrape_nlb_latest_results(session, game, limit=10)
         for r in nlb.get("NLB_Results", []):
             draw = str(r.get("draw"))
             key = (f"NLB - {game.title()}", draw)
