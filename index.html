@@ -83,8 +83,10 @@
       }
 
       container.innerHTML = filtered.map(r => {
-        const nums = (r.numbers || "").split(",").filter(n => n.trim() !== "");
-        const ballsHtml = nums.map(n => `<div class="ball">${n.trim()}</div>`).join('');
+        const nums = Array.isArray(r.numbers)
+          ? r.numbers
+          : (r.numbers || "").split(",").filter(n => n.trim() !== "");
+        const ballsHtml = nums.map(n => `<div class="ball">${String(n).trim()}</div>`).join('');
         return `
           <div class="result">
             <div class="lottery">${r.lottery} - දිනුම් අංකය ${r.draw}</div>
