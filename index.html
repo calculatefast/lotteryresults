@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ශ්‍රී ලංකා ලොතරැයි ප්‍රතිඵල</title>
+  <style>
+    body { font-family: sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+    .result { border: 1px solid #ddd; padding: 12px; margin: 10px 0; border-radius: 8px; }
+    .lottery { font-weight: bold; color: #1a73e8; }
+    .draw { color: #666; font-size: 0.9em; }
+    .numbers { font-size: 1.2em; margin-top: 6px; }
+    .updated { color: #888; font-size: 0.85em; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <h1>ශ්‍රී ලංකා ලොතරැයි ප්‍රතිඵල</h1>
+  <p class="updated" id="updated"></p>
+  <div id="results"></div>
+
+  <script>
+    fetch('results.json')
+      .then(r => r.json())
+      .then(data => {
+        document.getElementById('updated').textContent =
+          'අවසන් යාවත්කාලීන කිරීම: ' + (data.last_updated || 'නොමැත');
+
+        const container = document.getElementById('results');
+        if (!data.results || data.results.length === 0) {
+          container.innerHTML = '<p>දත්ත නොමැත</p>';
+          return;
+        }
+
+        container.innerHTML = data.results.map(r => `
+          <div class="result">
+            <div class="lottery">${r.lottery} - දිනුම් අංකය ${r.draw}</div>
+            <div class="draw">${r.date || ''}</div>
+            <div class="numbers">${r.numbers || ''}</div>
+          </div>
+        `).join('');
+      })
+      .catch(() => {
+        document.getElementById('results').innerHTML = '<p>දත්ත පූරණය අසාර්ථකයි</p>';
+      });
+  </script>
+</body>
+</html>
