@@ -1,6 +1,78 @@
 {
-  "last_updated": "2026-12-30 14:41:59",
+  "last_updated": "2026-12-30 14:47:47",
   "results": [
+    {
+      "lottery": "DLB - Ada Kotipathi",
+      "draw": "3216",
+      "date": "2026-Dec-29 Tuesday",
+      "numbers": [
+        "36",
+        "40",
+        "60",
+        "61"
+      ],
+      "letter": "I"
+    },
+    {
+      "lottery": "DLB - Ada Kotipathi",
+      "draw": "3215",
+      "date": "2026-Dec-28 Monday",
+      "numbers": [
+        "32",
+        "35",
+        "58",
+        "61"
+      ],
+      "letter": "R"
+    },
+    {
+      "lottery": "DLB - Ada Kotipathi",
+      "draw": "3214",
+      "date": "2026-Dec-27 Sunday",
+      "numbers": [
+        "06",
+        "07",
+        "52",
+        "57"
+      ],
+      "letter": "C"
+    },
+    {
+      "lottery": "DLB - Lagna Wasana",
+      "draw": "5102",
+      "date": "2026-Dec-29 Tuesday",
+      "numbers": [
+        "01",
+        "22",
+        "23",
+        "34"
+      ],
+      "letter": ""
+    },
+    {
+      "lottery": "DLB - Lagna Wasana",
+      "draw": "5101",
+      "date": "2026-Dec-28 Monday",
+      "numbers": [
+        "02",
+        "18",
+        "20",
+        "31"
+      ],
+      "letter": ""
+    },
+    {
+      "lottery": "DLB - Lagna Wasana",
+      "draw": "5100",
+      "date": "2026-Dec-27 Sunday",
+      "numbers": [
+        "31",
+        "40",
+        "57",
+        "60"
+      ],
+      "letter": ""
+    },
     {
       "lottery": "DLB",
       "draw": "3216",
