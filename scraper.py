@@ -5,16 +5,16 @@ from srilanka_lottery import scrape_nlb_latest_results, scrape_dlb_latest_result
 with open("results.json", "r", encoding="utf-8") as f:
     data = json.load(f)
 
-existing_keys = {(r.get("lottery"), r.get("draw")) for r in data.get("results", [])}
+existing_keys = {(r.get("lottery"), str(r.get("draw"))) for r in data.get("results", [])}
 new_results = []
 
-# --- DLB ලොතරැයි (වෙන වෙනම) ---
-dlb_games = ["Ada Kotipathi", "Shanida", "Lagna Wasana", "Jaya"]
+# --- DLB ලොතරැයි ---
+dlb_games = ["Ada Kotipathi", "Shanida", "Lagna Wasana", "Jaya", "Dhana Nidhanaya"]
 for game in dlb_games:
     try:
-        dlb = scrape_dlb_latest_results(game, limit=5)
+        dlb = scrape_dlb_latest_results(game, limit=10)
         for r in dlb.get("DLB_Results", []):
-            draw = r.get("draw")
+            draw = str(r.get("draw"))
             key = (f"DLB - {game}", draw)
             if key not in existing_keys:
                 new_results.append({
@@ -28,13 +28,17 @@ for game in dlb_games:
     except Exception as e:
         print(f"DLB {game} failed:", e)
 
-# --- NLB ලොතරැයි (වෙන වෙනම) ---
-nlb_games = ["mega-power", "mahajana-sampatha", "govisetha", "dhana-nidhanaya", "super-ball", "handahana"]
+# --- NLB ලොතරැයි ---
+nlb_games = [
+    "mega-power", "mahajana-sampatha", "govisetha", 
+    "dhana-nidhanaya", "super-ball", "handahana",
+    "suba-sampatha", "jayoda", "sasiri", "lucky-7"
+]
 for game in nlb_games:
     try:
-        nlb = scrape_nlb_latest_results(game, limit=5)
+        nlb = scrape_nlb_latest_results(game, limit=10)
         for r in nlb.get("NLB_Results", []):
-            draw = r.get("draw")
+            draw = str(r.get("draw"))
             key = (f"NLB - {game.title()}", draw)
             if key not in existing_keys:
                 new_results.append({
@@ -48,6 +52,7 @@ for game in nlb_games:
     except Exception as e:
         print(f"NLB {game} failed:", e)
 
+# නව දත්ත පැරණි ඒවාට ඉස්සරහින් එකතු කිරීම
 if new_results:
     data["results"] = new_results + data.get("results", [])
     data["last_updated"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
