@@ -1,13 +1,9 @@
 import json
+import re
 from datetime import datetime
 import requests
-
-# පැකේජයේ තියෙන සියලුම functions import කරගන්න
-try:
-    from srilanka_lottery import scrape_nlb_latest_results, scrape_dlb_latest_results
-except ImportError as e:
-    print("Import failed:", e)
-    raise
+from bs4 import BeautifulSoup
+from srilanka_lottery import scrape_dlb_latest_results
 
 with open("results.json", "r", encoding="utf-8") as f:
     data = json.load(f)
@@ -15,17 +11,11 @@ with open("results.json", "r", encoding="utf-8") as f:
 existing_keys = {(r.get("lottery"), str(r.get("draw"))) for r in data.get("results", [])}
 new_results = []
 
-session = requests.Session()
-
-# --- DLB ලොතරැයි සියල්ල ---
-dlb_games = [
-    "Ada Kotipathi", "Shanida", "Lagna Wasana", "Jaya", 
-    "Dhana Nidhanaya", "Govisetha", "Mahajana Sampatha"
-]
+# --- DLB ලොතරැයි ---
+dlb_games = ["Ada Kotipathi", "Shanida", "Lagna Wasana"]
 for game in dlb_games:
     try:
         dlb = scrape_dlb_latest_results(game, limit=10)
-        print(f"DLB {game} raw:", dlb)
         if dlb and isinstance(dlb, dict):
             for r in dlb.get("DLB_Results", []):
                 draw = str(r.get("draw"))
@@ -37,42 +27,66 @@ for game in dlb_games:
                         "date": r.get("date"),
                         "numbers": r.get("numbers"),
                         "letter": r.get("letter", ""),
-                        "super_ball": r.get("super_ball", ""),
-                        "super_letter": r.get("super_letter", "")
+                        "super_ball": "",
+                        "super_letter": ""
                     })
                     existing_keys.add(key)
     except Exception as e:
         print(f"DLB {game} failed:", e)
 
-# --- NLB ලොතරැයි සියල්ල ---
-nlb_games = [
-    "mega-power", "mahajana-sampatha", "govisetha", 
-    "dhana-nidhanaya", "super-ball", "handahana",
-    "suba-sampatha", "jayoda", "sasiri", "lucky-7",
-    "mega-power-super", "mahajana-sampatha-super"
-]
-for game in nlb_games:
-    try:
-        # Function එකේ arguments හරියටම දෙන්න
-        nlb = scrape_nlb_latest_results(session, game, limit=10)
-        print(f"NLB {game} raw:", nlb)
-        if nlb and isinstance(nlb, dict):
-            for r in nlb.get("NLB_Results", []):
-                draw = str(r.get("draw"))
-                key = (f"NLB - {game.title()}", draw)
-                if key not in existing_keys:
-                    new_results.append({
-                        "lottery": f"NLB - {game.title()}",
-                        "draw": draw,
-                        "date": r.get("date"),
-                        "numbers": r.get("numbers"),
-                        "letter": r.get("letter", ""),
-                        "super_ball": r.get("super_ball", ""),
-                        "super_letter": r.get("super_letter", "")
-                    })
-                    existing_keys.add(key)
-    except Exception as e:
-        print(f"NLB {game} failed:", e)
+# --- NLB ලොතරැයි (nlb.lk වෙතින්) ---
+headers = {"User-Agent": "Mozilla/5.0 (Linux; Android 10)"}
+try:
+    res = requests.get("https://www.nlb.lk/", headers=headers, timeout=20)
+    res.encoding = "utf-8"
+    soup = BeautifulSoup(res.text, "html.parser")
+
+    rows = soup.select(".result-row, .lottery-row, .latest-result, tr")
+
+    for row in rows:
+        text = row.get_text(" ", strip=True)
+        if not text:
+            continue
+
+        name_match = re.search(
+            r"(Govisetha|Mega Power|Dhana Nidhanaya|Handahana|Ada Sampatha|Suba-dawasak|Mahajana Sampatha|Super Ball)",
+            text, re.IGNORECASE
+        )
+        if not name_match:
+            continue
+        lottery = name_match.group(1).title()
+
+        draw_match = re.search(r"\b(\d{4})\b", text)
+        draw = draw_match.group(1) if draw_match else ""
+
+        nums = re.findall(r"\b(\d{1,2})\b", text)
+        nums = [n for n in nums if n != draw]
+        nums = list(dict.fromkeys(nums))[:5]
+
+        letter_match = re.search(r"\b([A-Z])\b", text)
+        letter = letter_match.group(1) if letter_match else ""
+
+        super_ball = ""
+        if lottery == "Mega Power":
+            red_match = re.search(r"[A-Z]\s*(\d{1,2})", text)
+            if red_match:
+                super_ball = red_match.group(1)
+
+        key = (f"NLB - {lottery}", draw)
+        if key not in existing_keys and nums:
+            new_results.append({
+                "lottery": f"NLB - {lottery}",
+                "draw": draw,
+                "date": datetime.now().strftime("%Y-%m-%d"),
+                "numbers": nums,
+                "letter": letter,
+                "super_ball": super_ball,
+                "super_letter": ""
+            })
+            existing_keys.add(key)
+
+except Exception as e:
+    print("NLB scrape failed:", e)
 
 if new_results:
     data["results"] = new_results + data.get("results", [])
