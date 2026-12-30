@@ -1,4 +1,65 @@
 {
-  "last_updated": "",
-  "results": []
+  "last_updated": "2026-12-30 14:41:59",
+  "results": [
+    {
+      "lottery": "DLB",
+      "draw": "3216",
+      "date": "2026-Dec-29 Tuesday",
+      "numbers": [
+        "36",
+        "40",
+        "60",
+        "61"
+      ],
+      "letter": "I"
+    },
+    {
+      "lottery": "DLB",
+      "draw": "3215",
+      "date": "2026-Dec-28 Monday",
+      "numbers": [
+        "32",
+        "35",
+        "58",
+        "61"
+      ],
+      "letter": "R"
+    },
+    {
+      "lottery": "DLB",
+      "draw": "3214",
+      "date": "2026-Dec-27 Sunday",
+      "numbers": [
+        "06",
+        "07",
+        "52",
+        "57"
+      ],
+      "letter": "C"
+    },
+    {
+      "lottery": "DLB",
+      "draw": "3213",
+      "date": "2026-Dec-26 Saturday",
+      "numbers": [
+        "41",
+        "44",
+        "59",
+        "71"
+      ],
+      "letter": "K"
+    },
+    {
+      "lottery": "DLB",
+      "draw": "3212",
+      "date": "2026-Dec-25 Friday",
+      "numbers": [
+        "12",
+        "36",
+        "51",
+        "55"
+      ],
+      "letter": "Z"
+    }
+  ]
 }
