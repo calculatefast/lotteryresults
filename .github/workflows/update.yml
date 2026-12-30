@@ -19,7 +19,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependency
-        run: pip install srilanka-lottery
+        run: pip install srilanka-lottery beautifulsoup4 lxml requests
 
       - name: Run scraper
         run: python scraper.py
