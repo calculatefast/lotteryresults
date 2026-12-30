@@ -10,17 +10,32 @@
     .container { max-width: 720px; margin: 0 auto; }
     h1 { font-size: 1.5rem; margin-bottom: 4px; color: #38bdf8; }
     .updated { color: #94a3b8; font-size: 0.8rem; margin-bottom: 16px; }
-    .search-box { width: 100%; padding: 12px; border: 1px solid #334155; border-radius: 10px; font-size: 1rem; margin-bottom: 14px; background: #1e293b; color: #f1f5f9; outline: none; }
+    .search-box { width: 100%; padding: 12px; border: 1px solid #334155; border-radius: 10px; font-size: 1rem; margin-bottom: 12px; background: #1e293b; color: #f1f5f9; outline: none; }
     .search-box:focus { border-color: #38bdf8; }
+    
+    .highlight-section { margin-bottom: 20px; }
+    .highlight-title { font-size: 1rem; color: #fbbf24; margin-bottom: 10px; font-weight: 700; }
+    .highlight-card { background: linear-gradient(135deg, #1e3a8a, #0f172a); border: 1px solid #38bdf8; border-radius: 14px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .highlight-lottery { font-size: 0.9rem; color: #38bdf8; font-weight: 700; }
+    .highlight-numbers { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+    .highlight-ball { background: #0284c7; color: #fff; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; }
+    
     .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px; }
     .tab { padding: 8px 14px; background: #1e293b; border: 1px solid #334155; border-radius: 20px; font-size: 0.8rem; white-space: nowrap; cursor: pointer; color: #cbd5e1; }
     .tab.active { background: #0284c7; color: #fff; border-color: #0284c7; }
+    
     .result { background: #1e293b; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.4); }
     .lottery { font-weight: 700; color: #38bdf8; font-size: 1rem; }
     .draw { color: #94a3b8; font-size: 0.82rem; margin-top: 2px; }
     .balls { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
     .ball { background: #0284c7; color: #fff; font-weight: 700; font-size: 1rem; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 -2px 4px rgba(0,0,0,0.3); }
     .letter { background: #f59e0b; color: #111; margin-top: 10px; display: inline-block; padding: 4px 10px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; }
+    
+    .analytics-section { background: #1e293b; border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+    .analytics-title { font-size: 0.95rem; color: #fbbf24; font-weight: 700; margin-bottom: 10px; }
+    .freq-balls { display: flex; gap: 8px; flex-wrap: wrap; }
+    .freq-ball { background: #10b981; color: #fff; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; }
+    
     .no-data { text-align: center; color: #94a3b8; padding: 32px 0; }
   </style>
 </head>
@@ -29,7 +44,17 @@
     <h1>ශ්‍රී ලංකා ලොතරැයි ප්‍රතිඵල</h1>
     <p class="updated" id="updated"></p>
 
-    <input type="text" id="search" class="search-box" placeholder="දිනුම් අංකය හෝ ලොතරැයි නම සොයන්න...">
+    <div class="highlight-section" id="highlights">
+      <div class="highlight-title">✨ නවතම ප්‍රතිඵල 3</div>
+      <div id="highlight-cards"></div>
+    </div>
+
+    <input type="text" id="search" class="search-box" placeholder="දිනුම් අංකය, අංකයක් හෝ ලොතරැයි නම සොයන්න...">
+
+    <div class="analytics-section" id="analytics-box" style="display:none;">
+      <div class="analytics-title">📊 වැඩිපුරම වැටෙන අංක (Top 8)</div>
+      <div class="freq-balls" id="freq-balls"></div>
+    </div>
 
     <div class="tabs" id="tabs"></div>
     <div id="results"></div>
@@ -45,12 +70,51 @@
         document.getElementById('updated').textContent =
           'අවසන් යාවත්කාලීන කිරීම: ' + (data.last_updated || 'නොමැත');
         allResults = data.results || [];
+        buildHighlights();
+        buildAnalytics();
         buildTabs();
         render();
       })
       .catch(() => {
         document.getElementById('results').innerHTML = '<p class="no-data">දත්ත පූරණය අසාර්ථකයි</p>';
       });
+
+    function buildHighlights() {
+      const box = document.getElementById('highlight-cards');
+      const latest = allResults.slice(0, 3);
+      if (latest.length === 0) { box.innerHTML = ''; return; }
+      box.innerHTML = latest.map(r => {
+        const nums = Array.isArray(r.numbers) ? r.numbers : (r.numbers || '').split(',').filter(x => x.trim());
+        return `
+          <div class="highlight-card">
+            <div>
+              <div class="highlight-lottery">${r.lottery} (#${r.draw})</div>
+              <div class="highlight-numbers">
+                ${nums.map(n => `<div class="highlight-ball">${String(n).trim()}</div>`).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buildAnalytics() {
+      const freq = {};
+      allResults.forEach(r => {
+        const nums = Array.isArray(r.numbers) ? r.numbers : (r.numbers || '').split(',').filter(x => x.trim());
+        nums.forEach(n => {
+          const key = String(n).trim();
+          freq[key] = (freq[key] || 0) + 1;
+        });
+      });
+
+      const sorted = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      if (sorted.length === 0) return;
+      document.getElementById('analytics-box').style.display = 'block';
+      document.getElementById('freq-balls').innerHTML = sorted
+        .map(([num, count]) => `<div class="freq-ball" title="වාර ${count}ක්">${num}</div>`)
+        .join('');
+    }
 
     function buildTabs() {
       const tabsEl = document.getElementById('tabs');
@@ -72,7 +136,8 @@
       const query = document.getElementById('search').value.trim().toLowerCase();
       let filtered = allResults.filter(r => {
         const matchesTab = activeTab === "ALL" || r.lottery === activeTab;
-        const text = `${r.lottery} ${r.draw} ${r.date} ${r.numbers}`.toLowerCase();
+        const nums = Array.isArray(r.numbers) ? r.numbers : (r.numbers || '').split(',');
+        const text = `${r.lottery} ${r.draw} ${r.date} ${r.letter || ''} ${nums.join(' ')}`.toLowerCase();
         return matchesTab && (!query || text.includes(query));
       });
 
@@ -83,9 +148,7 @@
       }
 
       container.innerHTML = filtered.map(r => {
-        const nums = Array.isArray(r.numbers)
-          ? r.numbers
-          : (r.numbers || "").split(",").filter(n => n.trim() !== "");
+        const nums = Array.isArray(r.numbers) ? r.numbers : (r.numbers || "").split(",").filter(n => n.trim() !== "");
         const ballsHtml = nums.map(n => `<div class="ball">${String(n).trim()}</div>`).join('');
         return `
           <div class="result">
